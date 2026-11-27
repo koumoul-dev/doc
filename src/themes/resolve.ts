@@ -22,8 +22,8 @@ export function resolveTheme (name: string): DocTheme {
           logo: resolve(themesDir, 'koumoul/logo-circle.png'),
           name: 'SAS Koumoul',
           lines: [
-            '5, rue Joseph le Brix - Quai Ouest',
-            '56000 VANNES',
+            "1, rue Jean Guyomarc'h",
+            '56890 SAINT-AVÉ',
             'contact@koumoul.com',
             '02 97 26 22 41'
           ],

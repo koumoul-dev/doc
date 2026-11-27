@@ -13,7 +13,7 @@ test('letterhead layout replaces the title page with a header band', async ({ pa
   const header = page.locator('.letterhead-header')
   await expect(header).toBeVisible()
   await expect(header).toContainText('SAS Koumoul')
-  await expect(header).toContainText('56000 VANNES')
+  await expect(header).toContainText('56890 SAINT-AVÉ')
   await expect(header.locator('img')).toBeVisible()
 })
 
