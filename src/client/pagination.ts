@@ -35,7 +35,7 @@ export interface PaginationState {
    * Run pagination measurement. Call after mermaid + images are ready.
    *
    * `firstPageOffset` reserves that many pixels at the top of the first content
-   * page — the room taken by the letterhead header.
+   * page — the room taken by the header band.
    */
   paginate: (contentEl: HTMLElement, blocks: string[], hasTitlePage: boolean, tocEl?: HTMLElement, firstPageOffset?: number) => void
 }

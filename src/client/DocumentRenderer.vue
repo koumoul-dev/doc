@@ -1,10 +1,11 @@
 <template>
   <!-- Hidden measurement container — rendered first to measure block heights -->
   <div v-if="!pagination.ready.value" ref="measureEl" class="document-raw">
-    <div v-if="isLetterhead" ref="headerEl">
-      <LetterheadHeader :frontmatter="frontmatter" />
+    <TitlePage v-if="hasTitlePage" :frontmatter="frontmatter" />
+    <div v-else ref="headerEl">
+      <LetterheadHeader v-if="isLetterhead" :frontmatter="frontmatter" />
+      <CompactHeader v-else :frontmatter="frontmatter" />
     </div>
-    <TitlePage v-else :frontmatter="frontmatter" />
     <div v-if="hasToc" ref="tocEl">
       <TocPage :headings="headings" />
     </div>
@@ -17,7 +18,7 @@
   <!-- Paginated output -->
   <div v-else class="document">
     <!-- Title page -->
-    <div v-if="!isLetterhead" class="a4-page">
+    <div v-if="hasTitlePage" class="a4-page">
       <TitlePage :frontmatter="frontmatter" />
       <PageFooter :title="frontmatter.title || ''" :page="1" :total="pagination.totalPages.value" />
     </div>
@@ -34,6 +35,7 @@
     <!-- Content pages -->
     <div v-for="(page, pi) in pagination.contentPages.value" :key="pi" class="a4-page">
       <LetterheadHeader v-if="isLetterhead && pi === 0" :frontmatter="frontmatter" />
+      <CompactHeader v-else-if="isCompact && pi === 0" :frontmatter="frontmatter" />
       <div class="doc-content">
         <div v-for="idx in page.blockIndices" :key="idx" v-html="blocks[idx]" />
       </div>
@@ -56,6 +58,7 @@ import { config } from 'virtual:doc-config'
 if (frontmatter.title) document.title = frontmatter.title
 import TitlePage from './TitlePage.vue'
 import LetterheadHeader from './LetterheadHeader.vue'
+import CompactHeader from './CompactHeader.vue'
 import TocPage from './TocPage.vue'
 import MermaidBlock from './MermaidBlock.vue'
 import PageFooter from './PageFooter.vue'
@@ -73,11 +76,13 @@ document.documentElement.dataset.orientation = orientation
 const pagination = usePagination(orientation)
 
 const isLetterhead = computed(() => frontmatter.layout === 'letterhead')
+const isCompact = computed(() => frontmatter.layout === 'compact')
+const hasTitlePage = computed(() => !isLetterhead.value && !isCompact.value)
 const letterheadLegal = config.letterhead?.legal
-const hasToc = computed(() => !isLetterhead.value && frontmatter.toc !== false)
-/** 1-based number of the first content page — no title page in letterhead layout */
+const hasToc = computed(() => hasTitlePage.value && frontmatter.toc !== false)
+/** 1-based number of the first content page */
 const firstContentPage = computed(() =>
-  (isLetterhead.value ? 0 : 1) + pagination.tocPages.value.length + 1)
+  (hasTitlePage.value ? 1 : 0) + pagination.tocPages.value.length + 1)
 const tocMaxLevel = computed(() => frontmatter.tocLevels ?? 2)
 
 let mermaidDone = false
@@ -143,10 +148,10 @@ async function runPagination () {
   await waitForImages()
   await document.fonts.ready
 
-  const headerOffset = isLetterhead.value && headerEl.value
+  const headerOffset = headerEl.value
     ? headerEl.value.getBoundingClientRect().height
     : 0
-  pagination.paginate(contentEl.value, blocks, !isLetterhead.value, tocEl.value, headerOffset)
+  pagination.paginate(contentEl.value, blocks, hasTitlePage.value, tocEl.value, headerOffset)
   stampPageNumbers()
 }
 

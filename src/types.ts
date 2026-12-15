@@ -1,5 +1,5 @@
-/** Page layout: `report` opens on a title page, `letterhead` on a compact header band */
-export type DocLayout = 'report' | 'letterhead'
+/** Page layout: `report` opens on a title page, `compact` and `letterhead` on a header band */
+export type DocLayout = 'report' | 'compact' | 'letterhead'
 
 /** Paper orientation — the whole document uses a single orientation */
 export type DocOrientation = 'portrait' | 'landscape'

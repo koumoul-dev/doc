@@ -72,7 +72,20 @@ The `layout` field selects the shape of the document (default `report`):
 | Layout | First page | Table of contents | Heading numbers | Footer |
 |--------|------------|-------------------|-----------------|--------|
 | `report` | generated title page | rendered unless `toc: false` | `2.1 - Title` | document title and page counter |
-| `letterhead` | compact header band, content starts right below | never rendered | none | legal mentions, page counter only past one page |
+| `compact` | title, version, date, description and logo in a header band, content starts right below | never rendered | `2.1 - Title` | document title and page counter |
+| `letterhead` | issuer header band, content starts right below | never rendered | none | legal mentions, page counter only past one page |
+
+`compact` suits working documents of a few pages, where a full title page would be out of proportion. It reads the same `title`, `version`, `date`, `description` and `warning` fields as `report`, without the draft warning when `version` or `date` is missing.
+
+```yaml
+---
+layout: compact
+title: Compte rendu d'atelier
+version: "1.0"
+date: "2026-08-13"
+description: Décisions prises et points à valider.
+---
+```
 
 `letterhead` suits short official documents — attestations, cover letters, notes — that usually fit a single page but keep paginating when they don't. The header is printed on the first page only, the legal mentions on every page.
 
